@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dear App | Premium User Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --dear-red: #ff4b2b; --dear-pink: #ff416c; --bg: #f8f9fa; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); overflow-x: hidden; }
+        .glass-card { background: white; border: none; border-radius: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.05); transition: 0.3s; }
+        .user-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(255, 65, 108, 0.15); }
+        .btn-dear { background: linear-gradient(to right, var(--dear-pink), var(--dear-red)); color: white; border-radius: 25px; border: none; transition: 0.3s; }
+        .btn-dear:hover { transform: scale(1.05); color: white; box-shadow: 0 5px 15px rgba(255, 75, 43, 0.3); }
+        .auth-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 9999; display: flex; align-items: center; justify-content: center; }
+        .interest-tag { background: #ffebee; color: var(--dear-red); padding: 2px 12px; border-radius: 15px; font-size: 0.7rem; margin: 2px; display: inline-block; font-weight: 600; }
+        .nav-link.active { color: var(--dear-red) !important; border-bottom: 2px solid var(--dear-red); }
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body>
+<div id="authScreen" class="auth-overlay">
+    <div class="glass-card p-5 text-center shadow-lg" style="width: 450px;">
+        <h2 class="text-danger fw-bold mb-4"><i class="fa-solid fa-heart-pulse"></i> Dear App</h2>
+        <ul class="nav nav-pills mb-4 justify-content-center" id="pills-tab">
+            <li class="nav-item"><button class="nav-link active" onclick="toggleAuth('login')">Login</button></li>
+            <li class="nav-item"><button class="nav-link" onclick="toggleAuth('reg')">Register</button></li>
+        </ul>
+        <div id="loginForm">
+            <div class="mb-3"><input type="text" id="loginName" class="form-control rounded-pill px-3" placeholder="Enter Name"></div>
+            <div class="mb-3"><input type="email" id="loginEmail" class="form-control rounded-pill px-3" placeholder="Enter Email"></div>
+            <button class="btn btn-dear w-100 py-2 mt-2" onclick="doLogin()">Login to Account</button>
+        </div>
+        <div id="regForm" style="display: none;">
+            <div class="mb-3"><input type="text" id="regName" class="form-control rounded-pill px-3" placeholder="Full Name"></div>
+            <div class="mb-3"><input type="email" id="regEmail" class="form-control rounded-pill px-3" placeholder="Email Address"></div>
+            <div class="row mb-3 g-2">
+                <div class="col-6"><input type="number" id="regAge" class="form-control rounded-pill px-3" placeholder="Age"></div>
+                <div class="col-6">
+                    <select id="regGender" class="form-select rounded-pill px-3">
+                        <option value="MALE">Male</option>
+                        <option value="FEMALE">Female</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mb-3"><input type="text" id="regInterests" class="form-control rounded-pill px-3" placeholder="Interests (Coding, Travel...)"></div>
+            <button class="btn btn-dear w-100 py-2 mt-2" onclick="doRegister()">Create Profile</button>
+        </div>
+    </div>
+</div>
+
+<div id="mainDashboard" style="display: none;">
+    <nav class="navbar navbar-light bg-white border-bottom py-3 mb-4 sticky-top shadow-sm">
+        <div class="container d-flex justify-content-between">
+            <span class="navbar-brand fw-bold text-danger"><i class="fa-solid fa-heart me-2"></i>Dear App Portal</span>
+            <div class="d-flex align-items-center">
+                <span id="welcomeUser" class="me-3 fw-bold small text-muted"></span>
+                <button class="btn btn-sm btn-outline-danger rounded-pill px-4" onclick="location.reload()">Logout</button>
+            </div>
+        </div>
+    </nav>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 mb-4">
+                <div class="glass-card p-4 sticky-top" style="top: 100px;">
+                    <h6 class="fw-bold mb-3"><i class="fa-solid fa-magnifying-glass me-2 text-danger"></i>Global Search</h6>
+                    <div class="input-group mb-4">
+                        <input type="text" id="searchName" class="form-control rounded-start-pill" placeholder="Type a name...">
+                        <button class="btn btn-danger rounded-end-pill px-3" onclick="searchByName()"><i class="fa-solid fa-search"></i></button>
+                    </div>
+                    <h6 class="fw-bold mb-3"><i class="fa-solid fa-sliders me-2 text-danger"></i>Find by Age</h6>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6"><input type="number" id="minAge" class="form-control rounded-pill" placeholder="Min"></div>
+                        <div class="col-6"><input type="number" id="maxAge" class="form-control rounded-pill" placeholder="Max"></div>
+                    </div>
+                    <button class="btn btn-outline-danger btn-sm w-100 rounded-pill py-2" onclick="filterByAge()">Apply Age Filter</button>
+                    <hr class="my-4">
+                    <h6 class="fw-bold text-primary mb-3"><i class="fa-solid fa-star me-2"></i>Top Matches for You</h6>
+                    <div id="match-list" class="list-group list-group-flush small"></div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="d-flex justify-content-between align-items-center mb-4 px-2">
+                    <h4 class="fw-bold m-0">Discover People</h4>
+                    <div class="btn-group btn-group-sm shadow-sm rounded-pill bg-white p-1">
+                        <button class="btn btn-light rounded-pill px-3" onclick="loadFeed('all')">All</button>
+                        <button class="btn btn-light rounded-pill px-3" onclick="loadFeed('gender/male')">Men</button>
+                        <button class="btn btn-light rounded-pill px-3" onclick="loadFeed('gender/female')">Women</button>
+                    </div>
+                </div>
+                <div id="user-feed" class="row g-4"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="detailsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card border-0 p-4 text-center">
+            <div id="detailAvatar" class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center text-white shadow" style="width: 80px; height: 80px; font-size: 2rem; background: linear-gradient(45deg, var(--dear-pink), var(--dear-red));"></div>
+            <h4 id="detailName" class="fw-bold mb-1"></h4>
+            <p id="detailSub" class="text-muted small mb-4"></p>
+            <div class="text-start bg-light p-3 rounded-4 mb-4 border shadow-sm">
+                <p class="small mb-2"><strong><i class="fa-solid fa-envelope me-2 text-danger"></i>Email:</strong> <span id="detailEmail"></span></p>
+                <p class="small mb-2"><strong><i class="fa-solid fa-phone me-2 text-danger"></i>Phone:</strong> <span id="detailPhone"></span></p>
+                <p class="small mb-0"><strong><i class="fa-solid fa-heart me-2 text-danger"></i>Interests:</strong></p>
+                <div id="detailInterests" class="mt-2"></div>
+            </div>
+            <button class="btn btn-dear w-100 rounded-pill py-2" data-bs-dismiss="modal">Go Back</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
